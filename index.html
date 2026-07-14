@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZORO_AI – AI Chat with Memory</title>
+  <meta name="description" content="A conversational AI chatbot powered by Google Gemini that remembers your entire session history for natural, context-aware conversations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ───────── MAIN CHAT APP ───────── -->
+  <div id="chat-app">
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-small">
+          <div class="logo-orb small"></div>
+          <span>ZORO_AI</span>
+        </div>
+        <button id="new-chat-btn" class="icon-btn" title="New session" aria-label="Start new session">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div class="session-info">
+        <div class="info-row">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="session-time">Session: 0s</span>
+        </div>
+        <div class="info-row">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span id="msg-count">0 messages</span>
+        </div>
+        <div class="info-row">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span id="model-label">Model: —</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>Memory</h3>
+        <div id="memory-timeline" class="memory-timeline">
+          <p class="empty-state">Your conversation history will appear here.</p>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="export-btn" class="btn-ghost" title="Export chat history">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Chat
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Panel -->
+    <main id="chat-main">
+      <!-- Top Bar -->
+      <header class="chat-header">
+        <button id="sidebar-toggle" class="icon-btn" aria-label="Toggle sidebar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="header-title">
+          <div class="status-dot" id="status-dot"></div>
+          <span id="header-model-name">ZORO_AI</span>
+        </div>
+        <button id="clear-chat-btn" class="icon-btn" title="Clear messages" aria-label="Clear chat">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </header>
+
+      <!-- Messages -->
+      <div id="messages-container" class="messages-container" role="log" aria-live="polite" aria-label="Chat messages">
+        <div id="welcome-banner" class="welcome-banner">
+          <div class="welcome-orb"></div>
+          <h2>How can I help you today?</h2>
+          <p>I remember everything you say during this session. Ask me anything!</p>
+          <div class="suggestion-chips">
+            <button class="chip" data-text="Explain how large language models work">Explain LLMs</button>
+            <button class="chip" data-text="Write a short poem about memory and time">Write a poem</button>
+            <button class="chip" data-text="What are 5 tips for being more productive?">Productivity tips</button>
+            <button class="chip" data-text="Help me brainstorm startup ideas for 2025">Startup ideas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div id="typing-indicator" class="typing-indicator hidden" aria-label="AI is typing">
+        <div class="avatar ai-avatar">
+          <div class="logo-orb tiny"></div>
+        </div>
+        <div class="typing-bubble">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-area">
+        <div class="input-box">
+          <textarea
+            id="user-input"
+            rows="1"
+            placeholder="Message ZORO_AI…"
+            aria-label="Type your message"
+            maxlength="10000"
+          ></textarea>
+          <div class="input-actions">
+            <span id="char-count" class="char-count"></span>
+            <button id="send-btn" class="send-btn" aria-label="Send message" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
